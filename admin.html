@@ -552,10 +552,67 @@
             Tổng cộng <span id="stat-count" class="font-700 text-brand">0</span> sản phẩm
           </p>
         </div>
-        <button id="btn-new" class="focus-ring bg-brand hover:bg-ember text-white font-display font-700 text-sm px-5 py-2.5 rounded-xl shadow-[0_10px_20px_-10px_rgba(37,99,235,.6)] transition-colors flex items-center gap-2">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Thêm Sản Phẩm Mới
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-bulk-import" class="focus-ring border border-slate-200 hover:border-brand hover:text-brand text-navy-900/70 font-display font-700 text-sm px-4 py-2.5 rounded-xl transition-colors flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></svg>
+            Nhập Hàng Loạt
+          </button>
+          <button id="btn-new" class="focus-ring bg-brand hover:bg-ember text-white font-display font-700 text-sm px-5 py-2.5 rounded-xl shadow-[0_10px_20px_-10px_rgba(37,99,235,.6)] transition-colors flex items-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Thêm Sản Phẩm Mới
+          </button>
+        </div>
+      </div>
+
+      <!-- ============ NHẬP SẢN PHẨM HÀNG LOẠT ============ -->
+      <div id="bulk-import-panel" class="hidden card-surface card-accent-top border-brand/15 rounded-2xl p-6 mb-8">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <h2 class="font-display font-700 text-lg text-navy-950 flex items-center gap-2">
+            <span class="icon-chip w-7 h-7 rounded-lg">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/></svg>
+            </span>
+            Nhập Sản Phẩm Hàng Loạt
+          </h2>
+          <button type="button" id="btn-close-bulk" class="focus-ring icon-btn" title="Đóng">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 mb-4 font-body text-xs text-navy-900/70 leading-relaxed">
+          <p class="font-700 text-navy-950 mb-2">Cách dùng</p>
+          <p class="mb-2">Chọn file CSV, hoặc copy thẳng từ Excel/Google Sheet rồi dán vào ô bên dưới (dán từ Excel tự nhận, không cần đổi gì).</p>
+          <p class="mb-1"><span class="font-700">Bắt buộc:</span> <code class="bg-white px-1 rounded border border-slate-200">name</code> (tên) và <code class="bg-white px-1 rounded border border-slate-200">new_price</code> (giá bán).</p>
+          <p class="mb-1"><span class="font-700">Tuỳ chọn:</span> <code class="bg-white px-1 rounded border border-slate-200">category</code>, <code class="bg-white px-1 rounded border border-slate-200">old_price</code>, <code class="bg-white px-1 rounded border border-slate-200">discount</code>, <code class="bg-white px-1 rounded border border-slate-200">unit</code>, <code class="bg-white px-1 rounded border border-slate-200">tags</code>, <code class="bg-white px-1 rounded border border-slate-200">img</code>, <code class="bg-white px-1 rounded border border-slate-200">images</code>, <code class="bg-white px-1 rounded border border-slate-200">badge</code>, <code class="bg-white px-1 rounded border border-slate-200">stock</code>.</p>
+          <p class="mb-1">Nhiều <span class="font-700">tags</span> hoặc nhiều <span class="font-700">images</span> thì ngăn nhau bằng dấu <code class="bg-white px-1 rounded border border-slate-200">|</code>.</p>
+          <p>Giá ghi kiểu nào cũng được (<code class="bg-white px-1 rounded border border-slate-200">590000</code>, <code class="bg-white px-1 rounded border border-slate-200">590.000</code>, <code class="bg-white px-1 rounded border border-slate-200">590.000 đ</code>) — hệ thống tự chuẩn hoá. Bỏ trống <span class="font-700">discount</span> thì tự tính từ giá gốc và giá bán. Bỏ trống <span class="font-700">stock</span> thì để 0, không ảnh hưởng sổ sách kho.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <button type="button" id="btn-bulk-template" class="focus-ring border border-slate-200 hover:border-brand hover:text-brand text-navy-900/70 font-body text-xs font-medium px-3 py-2 rounded-lg transition-colors">
+            Tải file CSV mẫu
+          </button>
+          <label class="focus-ring border border-slate-200 hover:border-brand hover:text-brand text-navy-900/70 font-body text-xs font-medium px-3 py-2 rounded-lg transition-colors cursor-pointer">
+            Chọn file CSV…
+            <input type="file" id="bulk-file" accept=".csv,.tsv,.txt" class="hidden">
+          </label>
+          <span id="bulk-file-name" class="font-body text-xs text-navy-900/50"></span>
+        </div>
+
+        <textarea id="bulk-text" rows="8" spellcheck="false"
+          placeholder="name,category,new_price,old_price,unit,tags,img&#10;Nồi Cơm Điện Kim Long 1.8L,Nhà Bếp,590000,750000,Cái,Chống Dính|1.8L,https://..."
+          class="form-input w-full border border-slate-200 rounded-lg px-3 py-2.5 text-xs font-mono resize-y"></textarea>
+
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          <button type="button" id="btn-bulk-check" class="focus-ring bg-navy-950 hover:bg-navy-900 text-white font-display font-700 text-sm px-5 py-2.5 rounded-xl transition-colors">
+            Kiểm Tra Dữ Liệu
+          </button>
+          <label class="flex items-center gap-2 font-body text-xs text-navy-900/60 cursor-pointer">
+            <input type="checkbox" id="bulk-skip-dup" checked class="accent-brand">
+            Bỏ qua sản phẩm trùng tên với hàng đã có
+          </label>
+        </div>
+
+        <div id="bulk-preview" class="hidden mt-5"></div>
       </div>
 
       <div id="product-workspace" class="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
@@ -2436,6 +2493,319 @@
       renderCategoryOptions();
       renderList();
     }
+
+    // ---------- Nhập sản phẩm hàng loạt ----------
+    // Dán CSV hoặc copy thẳng từ Excel, kiểm tra trước rồi mới ghi vào cơ sở dữ liệu.
+    // Chỉ dùng đúng những cột mà form thêm sản phẩm đang ghi (xem currentFormData()),
+    // nên chắc chắn các cột này đã có sẵn trong bảng products.
+    (function initBulkImport() {
+      const panel      = document.getElementById('bulk-import-panel');
+      const btnOpen    = document.getElementById('btn-bulk-import');
+      const btnClose   = document.getElementById('btn-close-bulk');
+      const ta         = document.getElementById('bulk-text');
+      const fileInput  = document.getElementById('bulk-file');
+      const fileName   = document.getElementById('bulk-file-name');
+      const btnCheck   = document.getElementById('btn-bulk-check');
+      const btnTemplate= document.getElementById('btn-bulk-template');
+      const skipDup    = document.getElementById('bulk-skip-dup');
+      const preview    = document.getElementById('bulk-preview');
+
+      const COLUMNS = ['name','category','old_price','new_price','discount','unit','tags','img','images','badge','stock'];
+      const ANH_MAC_DINH = 'https://placehold.co/300x300?text=Anh+San+Pham';
+
+      btnOpen.addEventListener('click', () => {
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      btnClose.addEventListener('click', () => panel.classList.add('hidden'));
+
+      btnTemplate.addEventListener('click', () => {
+        downloadCsv('mau-nhap-san-pham.csv', [
+          COLUMNS,
+          ['Nồi Cơm Điện Kim Long 1.8L','Nhà Bếp','750000','590000','','Cái','Chống Dính|1.8L|Giữ Ấm 24h','https://vidu.com/anh1.jpg','https://vidu.com/anh2.jpg','Mẫu mới','0'],
+          ['Bóng Đèn LED 9W','Chiếu Sáng','55000','35000','','Cái','Ánh Sáng Trắng|Đui E27','https://vidu.com/den.jpg','','','0']
+        ]);
+      });
+
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        fileName.textContent = f.name;
+        const reader = new FileReader();
+        reader.onload = () => {
+          ta.value = String(reader.result || '').replace(/^\uFEFF/, '');
+          preview.classList.add('hidden');
+        };
+        reader.readAsText(f, 'utf-8');
+      });
+
+      // Dán từ Excel ra ký tự Tab, file CSV thường là phẩy, một số máy xuất ra chấm phẩy.
+      // Đếm ngoài vùng trong ngoặc kép để dấu nằm trong nội dung không bị tính nhầm.
+      function detectDelimiter(text) {
+        const dong = text.split(/\r?\n/).find(l => l.trim()) || '';
+        const dem = { '\t': 0, ',': 0, ';': 0 };
+        let trongNgoac = false;
+        for (const ch of dong) {
+          if (ch === '"') trongNgoac = !trongNgoac;
+          else if (!trongNgoac && Object.prototype.hasOwnProperty.call(dem, ch)) dem[ch]++;
+        }
+        return Object.keys(dem).sort((a, b) => dem[b] - dem[a])[0];
+      }
+
+      // Tự viết thay vì tách bằng split(',') — nội dung có dấu phẩy, dấu ngoặc kép
+      // hay xuống dòng nằm trong ô đều phải giữ nguyên.
+      function parseDelimited(text, delim) {
+        const bang = [];
+        let dong = [], o = '', trongNgoac = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (trongNgoac) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') { o += '"'; i++; }   // "" nghĩa là một dấu nháy kép
+              else trongNgoac = false;
+            } else o += ch;
+          } else if (ch === '"') trongNgoac = true;
+          else if (ch === delim) { dong.push(o); o = ''; }
+          else if (ch === '\n') { dong.push(o); bang.push(dong); dong = []; o = ''; }
+          else if (ch !== '\r') o += ch;
+        }
+        if (o !== '' || dong.length) { dong.push(o); bang.push(dong); }
+        return bang;
+      }
+
+      function soTienTu(s) {
+        const d = String(s ?? '').replace(/[^\d]/g, '');
+        return d ? Number(d) : null;
+      }
+      function dinhDangTien(n) {
+        if (n === null) return '';
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ';
+      }
+      function tinhGiamGia(giaGoc, giaBan) {
+        if (!giaGoc || !giaBan || giaGoc <= giaBan) return '-0%';
+        return '-' + Math.round((1 - giaBan / giaGoc) * 100) + '%';
+      }
+      function tachNhieu(s) {
+        return String(s ?? '').split(/[|;]/).map(x => x.trim()).filter(Boolean);
+      }
+      function khoaTen(s) {
+        return String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+      }
+
+      // Đọc ô nhập -> danh sách dòng kèm trạng thái, chưa ghi gì vào cơ sở dữ liệu
+      function dungDanhSach() {
+        const text = ta.value.replace(/^\uFEFF/, '').trim();
+        if (!text) return { loi: 'Chưa có dữ liệu. Hãy dán vào ô bên trên hoặc chọn file CSV.' };
+
+        const bang = parseDelimited(text, detectDelimiter(text))
+          .filter(r => r.some(c => String(c).trim() !== ''));
+        if (bang.length < 2) return { loi: 'Cần ít nhất 1 dòng tiêu đề và 1 dòng sản phẩm.' };
+
+        const tieuDe = bang[0].map(h => String(h).trim().toLowerCase().replace(/\s+/g, '_'));
+        if (!tieuDe.includes('name')) {
+          return { loi: 'Dòng đầu tiên phải là tiêu đề cột, và bắt buộc có cột "name". Bấm "Tải file CSV mẫu" để xem đúng định dạng.' };
+        }
+
+        const lay = (dong, cot) => {
+          const i = tieuDe.indexOf(cot);
+          return i === -1 ? '' : String(dong[i] ?? '').trim();
+        };
+
+        const tenDaCo = new Set(allProducts.map(p => khoaTen(p.name)));
+        const tenTrongFile = new Set();
+        const ketQua = [];
+
+        for (let i = 1; i < bang.length; i++) {
+          const dong = bang[i];
+          const ghiChu = [];
+          const ten = lay(dong, 'name');
+          const giaBanSo = soTienTu(lay(dong, 'new_price'));
+
+          if (!ten) { ketQua.push({ dongSo: i + 1, ten: '(trống)', trangThai: 'loi', ghiChu: ['thiếu tên'] }); continue; }
+          if (giaBanSo === null) { ketQua.push({ dongSo: i + 1, ten, trangThai: 'loi', ghiChu: ['thiếu giá bán'] }); continue; }
+
+          const khoa = khoaTen(ten);
+          // Trùng trong cùng file thì luôn bỏ, vì nhập 2 lần cùng một dòng không bao giờ
+          // là ý muốn. Còn trùng với hàng đã có trên web thì tuỳ ô tick của người dùng.
+          const trungTrongFile = tenTrongFile.has(khoa);
+          const trungTrenWeb = tenDaCo.has(khoa);
+          tenTrongFile.add(khoa);
+
+          if (trungTrongFile) ghiChu.push('trùng với dòng trên trong cùng file');
+          else if (trungTrenWeb) ghiChu.push('đã có trên web');
+
+          let danhMuc = lay(dong, 'category');
+          if (!danhMuc) { danhMuc = 'Gia Dụng Khác'; ghiChu.push('chưa có danh mục, xếp vào Gia Dụng Khác'); }
+
+          const giaGocSo = soTienTu(lay(dong, 'old_price'));
+          const anhChinh = lay(dong, 'img');
+          const anhThem = tachNhieu(lay(dong, 'images'));
+          const tatCaAnh = [anhChinh, ...anhThem].filter(Boolean);
+          if (tatCaAnh.length === 0) ghiChu.push('chưa có ảnh');
+
+          const stockSo = parseInt(lay(dong, 'stock'), 10);
+
+          ketQua.push({
+            dongSo: i + 1,
+            ten,
+            trangThai: (trungTrongFile || trungTrenWeb) ? 'trung' : 'ok',
+            // Chỉ những dòng trùng với hàng đã có trên web mới được phép bật lại
+            // thành "sẽ nhập" khi người dùng bỏ tick; trùng trong file thì không.
+            choPhepNhapLai: trungTrenWeb && !trungTrongFile,
+            ghiChu,
+            payload: {
+              name: ten,
+              category: danhMuc,
+              old_price: dinhDangTien(giaGocSo !== null ? giaGocSo : giaBanSo),
+              new_price: dinhDangTien(giaBanSo),
+              discount: lay(dong, 'discount') || tinhGiamGia(giaGocSo, giaBanSo),
+              unit: lay(dong, 'unit') || 'Cái',
+              tags: tachNhieu(lay(dong, 'tags')),
+              badge: lay(dong, 'badge') || null,
+              stock: Number.isFinite(stockSo) ? stockSo : 0,
+              img: tatCaAnh[0] || ANH_MAC_DINH,
+              images: tatCaAnh.length ? tatCaAnh : [ANH_MAC_DINH]
+            }
+          });
+        }
+
+        return { ketQua };
+      }
+
+      function veBangXemTruoc(ketQua) {
+        const sanSang = ketQua.filter(r => r.trangThai === 'ok');
+        const trung   = ketQua.filter(r => r.trangThai === 'trung');
+        const loi     = ketQua.filter(r => r.trangThai === 'loi');
+
+        const mau = { ok: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+                      trung: 'text-amber-700 bg-amber-50 border-amber-200',
+                      loi: 'text-red-700 bg-red-50 border-red-200' };
+        const chu = { ok: 'Sẽ nhập', trung: 'Bỏ qua (trùng)', loi: 'Lỗi' };
+
+        preview.innerHTML = `
+          <div class="flex flex-wrap gap-2 mb-3 font-body text-xs">
+            <span class="px-3 py-1.5 rounded-lg border ${mau.ok} font-700">${sanSang.length} sẽ nhập</span>
+            ${trung.length ? `<span class="px-3 py-1.5 rounded-lg border ${mau.trung} font-700">${trung.length} trùng tên</span>` : ''}
+            ${loi.length ? `<span class="px-3 py-1.5 rounded-lg border ${mau.loi} font-700">${loi.length} lỗi</span>` : ''}
+          </div>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="max-h-72 overflow-y-auto">
+              <table class="w-full text-xs font-body">
+                <thead class="bg-slate-50 sticky top-0">
+                  <tr class="text-left text-navy-900/50">
+                    <th class="px-3 py-2 font-600">Dòng</th>
+                    <th class="px-3 py-2 font-600">Tên sản phẩm</th>
+                    <th class="px-3 py-2 font-600">Danh mục</th>
+                    <th class="px-3 py-2 font-600">Giá bán</th>
+                    <th class="px-3 py-2 font-600">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ketQua.map(r => `
+                    <tr class="border-t border-slate-100">
+                      <td class="px-3 py-2 text-navy-900/40">${r.dongSo}</td>
+                      <td class="px-3 py-2 text-navy-950">${escapeHtml(r.ten)}</td>
+                      <td class="px-3 py-2 text-navy-900/60">${escapeHtml(r.payload ? r.payload.category : '')}</td>
+                      <td class="px-3 py-2 text-navy-900/60 whitespace-nowrap">${escapeHtml(r.payload ? r.payload.new_price : '')}</td>
+                      <td class="px-3 py-2">
+                        <span class="inline-block px-2 py-0.5 rounded border ${mau[r.trangThai]} font-600">${chu[r.trangThai]}</span>
+                        ${r.ghiChu.length ? `<span class="text-navy-900/40 ml-1">${escapeHtml(r.ghiChu.join(', '))}</span>` : ''}
+                      </td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 mt-4">
+            <button type="button" id="btn-bulk-run"
+                    class="focus-ring bg-ember hover:bg-ember-dark disabled:opacity-50 disabled:cursor-not-allowed text-white font-display font-700 text-sm px-5 py-2.5 rounded-xl transition-colors"
+                    ${sanSang.length === 0 ? 'disabled' : ''}>
+              Nhập ${sanSang.length} Sản Phẩm
+            </button>
+            <span id="bulk-progress" class="font-body text-xs text-navy-900/60"></span>
+          </div>
+          <div id="bulk-result" class="mt-3"></div>`;
+
+        preview.classList.remove('hidden');
+
+        const btnRun = document.getElementById('btn-bulk-run');
+        if (btnRun) btnRun.addEventListener('click', () => chayNhap(sanSang, btnRun));
+      }
+
+      async function chayNhap(sanSang, btnRun) {
+        const ok = await askConfirm(
+          'Nhập sản phẩm hàng loạt?',
+          `Sẽ thêm ${sanSang.length} sản phẩm mới vào website. Tồn kho của chúng để 0 nên không ảnh hưởng sổ sách kho.`,
+          'Nhập ngay'
+        );
+        if (!ok) return;
+
+        const tienDo = document.getElementById('bulk-progress');
+        const oKetQua = document.getElementById('bulk-result');
+        btnRun.disabled = true;
+        oKetQua.innerHTML = '';
+
+        const LO = 50;
+        let daXong = 0;
+        const thatBai = [];
+
+        for (let i = 0; i < sanSang.length; i += LO) {
+          const lo = sanSang.slice(i, i + LO);
+          const { error } = await sb.from('products').insert(lo.map(r => r.payload));
+
+          if (!error) {
+            daXong += lo.length;
+          } else {
+            // Cả lô hỏng thì nhập lại từng dòng, để chỉ đúng dòng nào có vấn đề
+            // thay vì báo chung chung là "lô này lỗi".
+            for (const r of lo) {
+              const { error: loiDong } = await sb.from('products').insert(r.payload);
+              if (loiDong) thatBai.push({ dongSo: r.dongSo, ten: r.ten, loi: loiDong.message });
+              else daXong++;
+            }
+          }
+          tienDo.textContent = `Đã nhập ${daXong}/${sanSang.length}...`;
+        }
+
+        tienDo.textContent = '';
+        btnRun.disabled = false;
+
+        if (thatBai.length === 0) {
+          oKetQua.innerHTML = `<p class="text-sm font-body text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">Đã nhập thành công ${daXong} sản phẩm.</p>`;
+          showToast(`Đã nhập ${daXong} sản phẩm!`);
+        } else {
+          oKetQua.innerHTML = `
+            <p class="text-sm font-body text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">
+              Nhập được ${daXong} sản phẩm, còn ${thatBai.length} dòng không nhập được:
+            </p>
+            <ul class="text-xs font-body text-navy-900/70 list-disc pl-5 flex flex-col gap-1">
+              ${thatBai.slice(0, 20).map(f => `<li>Dòng ${f.dongSo} — ${escapeHtml(f.ten)}: ${escapeHtml(f.loi)}</li>`).join('')}
+              ${thatBai.length > 20 ? `<li>... và ${thatBai.length - 20} dòng khác</li>` : ''}
+            </ul>`;
+          showToast(`Nhập xong, có ${thatBai.length} dòng lỗi.`, 'error');
+        }
+
+        await loadProducts();   // cập nhật lại danh sách và số đếm phía trên
+      }
+
+      btnCheck.addEventListener('click', () => {
+        const kq = dungDanhSach();
+        if (kq.loi) {
+          preview.innerHTML = `<p class="text-sm font-body text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">${escapeHtml(kq.loi)}</p>`;
+          preview.classList.remove('hidden');
+          return;
+        }
+        // Bỏ tick "bỏ qua trùng tên" thì cho nhập cả những sản phẩm đã có trên web
+        if (!skipDup.checked) {
+          kq.ketQua.forEach(r => {
+            if (r.trangThai === 'trung' && r.choPhepNhapLai) r.trangThai = 'ok';
+          });
+        }
+        veBangXemTruoc(kq.ketQua);
+      });
+    })();
 
     // ---------- Tabs ----------
     const tabBtnProducts = document.getElementById('tab-btn-products');
