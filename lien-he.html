@@ -203,6 +203,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared.js"></script>
   <script>
+    // Bọc truy vấn để nếu cơ sở dữ liệu không phản hồi thì coi như hỏng, thay vì để
+    // trang đứng mãi ở khung xám "đang tải". Có kiểm tra typeof phòng trường hợp trình
+    // duyệt còn giữ js/shared.js bản cũ chưa có hàm withTimeout.
+    const dbq = (typeof withTimeout === 'function') ? withTimeout : (p => p);
+
     // Ghi nhớ Tên + SĐT đã dùng để gửi yêu cầu báo giá ở trang Sản Phẩm (nếu có),
     // giúp điền sẵn form liên hệ chung cho đỡ phải gõ lại — dùng getContactInfo/saveContactInfo từ js/shared.js.
 
@@ -238,7 +243,7 @@
       contactSubmit.disabled = true;
       contactSubmit.innerHTML = '<span class="spinner"></span> Đang gửi...';
 
-      const { error } = await sb.from('contacts').insert({ name, phone, message: message || null });
+      const { error } = await dbq(sb.from('contacts').insert({ name, phone, message: message || null }));
 
       contactSubmit.disabled = false;
       contactSubmit.innerHTML = 'Gửi Yêu Cầu →';

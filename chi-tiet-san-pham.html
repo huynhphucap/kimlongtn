@@ -159,6 +159,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared.js"></script>
   <script>
+    // Bọc truy vấn để nếu cơ sở dữ liệu không phản hồi thì coi như hỏng, thay vì để
+    // trang đứng mãi ở khung xám "đang tải". Có kiểm tra typeof phòng trường hợp trình
+    // duyệt còn giữ js/shared.js bản cũ chưa có hàm withTimeout.
+    const dbq = (typeof withTimeout === 'function') ? withTimeout : (p => p);
+
     // Dữ liệu SEO chỉ để Google hiểu nội dung — KHÔNG được phép làm hỏng việc hiển thị
     // sản phẩm. Nếu nó lỗi (ví dụ trình duyệt của khách còn giữ js/shared.js bản cũ trong
     // bộ nhớ đệm, chưa có các hàm/biến mới) thì bỏ qua và chạy tiếp bình thường.
@@ -565,7 +570,7 @@
       }
 
       try {
-        const { data, error } = await sb.from('products').select('*').eq('id', productId).single();
+        const { data, error } = await dbq(sb.from('products').select('*').eq('id', productId).single());
 
         // PGRST116 = truy vấn chạy được nhưng không có dòng nào khớp. Tức là cơ sở dữ liệu
         // vẫn khoẻ, chỉ là đường dẫn sai hoặc sản phẩm đã bị xoá — phải báo "Không tìm thấy
@@ -582,11 +587,11 @@
         // sản phẩm chính đã hiện rồi, đừng để nó kéo cả trang xuống.
         if (data.category) {
           try {
-            const { data: related } = await sb
+            const { data: related } = await dbq(sb
               .from('products').select('*')
               .eq('category', data.category)
               .neq('id', data.id)
-              .limit(4);
+              .limit(4));
             renderRelated(related || [], data.id);
           } catch (e) {
             console.warn('Không tải được sản phẩm liên quan:', e);

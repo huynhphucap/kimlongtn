@@ -338,6 +338,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared.js"></script>
   <script>
+    // Bọc truy vấn để nếu cơ sở dữ liệu không phản hồi thì coi như hỏng, thay vì để
+    // trang đứng mãi ở khung xám "đang tải". Có kiểm tra typeof phòng trường hợp trình
+    // duyệt còn giữ js/shared.js bản cũ chưa có hàm withTimeout.
+    const dbq = (typeof withTimeout === 'function') ? withTimeout : (p => p);
+
     // Khi không lấy được dữ liệu thật thì báo rõ "Đang cập nhật dữ liệu".
     //
     // Trước đây chỗ này có sẵn một danh sách sản phẩm mẫu, mất kết nối là tự động hiện
@@ -444,7 +449,7 @@
       }
 
       try {
-        const { data, error } = await sb.from('products').select('*').order('id').limit(3);
+        const { data, error } = await dbq(sb.from('products').select('*').order('id').limit(3));
         if (error || !data || data.length === 0) throw error || new Error('Không có dữ liệu');
         renderFeatured(data);
       } catch (err) {

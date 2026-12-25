@@ -323,7 +323,17 @@ function initQuoteCartUI(onCartChange) {
     const cart = getCart();
     if (cart.length === 0) return null;
     const message = buildCartQuoteMessage(cart);
-    const { error } = await sb.from('contacts').insert({ name, phone, message });
+
+    let error;
+    try {
+      ({ error } = await withTimeout(sb.from('contacts').insert({ name, phone, message })));
+    } catch (err) {
+      // Hết giờ chờ hoặc mất mạng. Trả về dạng lỗi thường để nút gửi không bị kẹt
+      // vĩnh viễn ở trạng thái "Đang gửi..." như trước.
+      console.error('Không gửi được yêu cầu báo giá:', err);
+      return { message: 'Không kết nối được máy chủ. Vui lòng thử lại sau ít phút.' };
+    }
+
     if (!error) {
       cart.forEach(item => markQuoteSent(item.id));
       clearCart();
@@ -406,6 +416,25 @@ function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('service-worker.js').catch(() => {});
   }
+}
+
+// ---------- Giới hạn thời gian chờ cơ sở dữ liệu ----------
+// Khi project Supabase bị tạm dừng, máy chủ KHÔNG trả lời và cũng KHÔNG báo lỗi —
+// yêu cầu treo vô hạn. Hậu quả: trang đứng mãi ở khung xám "đang tải", khách không
+// hiểu chuyện gì, còn khối catch để hiện "Đang cập nhật dữ liệu" thì không bao giờ
+// chạy tới. Bọc truy vấn trong hàm này để quá hạn thì coi như hỏng.
+const DB_TIMEOUT_MS = 12000;
+
+function withTimeout(thenable, ms = DB_TIMEOUT_MS) {
+  let dongHo;
+  const hetGio = new Promise((_, reject) => {
+    dongHo = setTimeout(
+      () => reject(new Error(`Cơ sở dữ liệu không phản hồi sau ${Math.round(ms / 1000)} giây`)),
+      ms
+    );
+  });
+  // Promise.resolve() vì truy vấn Supabase là thenable chứ không phải Promise thật
+  return Promise.race([Promise.resolve(thenable), hetGio]).finally(() => clearTimeout(dongHo));
 }
 
 // ====================================================================
