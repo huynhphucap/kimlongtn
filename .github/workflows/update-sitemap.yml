@@ -1,0 +1,76 @@
+# Tự cập nhật sitemap.xml theo danh sách sản phẩm thật trong cơ sở dữ liệu.
+#
+# VÌ SAO CẦN: sitemap viết tay chỉ có 4 trang tĩnh. Trang chi tiết sản phẩm — nơi khách
+# gõ "nồi cơm điện kim long giá bao nhiêu" đáp xuống — không hề được liệt kê, nên Google
+# rất chậm tìm ra, nhất là khi nội dung sản phẩm do JavaScript dựng lên.
+#
+# Chạy mỗi tuần. Thêm hay bớt sản phẩm trong trang quản trị thì tuần sau sitemap tự khớp.
+# Bấm chạy tay được ở tab Actions nếu muốn cập nhật ngay.
+#
+# LƯU Ý: cơ sở dữ liệu hỏng hoặc bị tạm dừng thì script thoát lỗi và workflow dừng lại,
+# KHÔNG commit gì — thà giữ sitemap cũ còn hơn ghi đè bằng bản thiếu sản phẩm.
+
+name: Cập nhật sitemap theo sản phẩm
+
+on:
+  schedule:
+    # 03:24 UTC thứ Hai hằng tuần (khoảng 10h24 sáng giờ Việt Nam)
+    - cron: "24 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Dùng chung nhóm với workflow deploy để hai bên không đẩy lên Pages cùng lúc
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  capnhat:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v4
+
+      - name: Dựng lại sitemap.xml từ danh sách sản phẩm
+        run: node scripts/build-sitemap.mjs
+
+      - name: Commit nếu sitemap có thay đổi
+        id: commit
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- sitemap.xml; then
+            echo "doi=false" >> "$GITHUB_OUTPUT"
+            echo "Sitemap không đổi, không cần commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml
+          git commit -m "Cập nhật sitemap.xml theo danh sách sản phẩm hiện có"
+          git push
+          echo "doi=true" >> "$GITHUB_OUTPUT"
+
+      # Commit do GITHUB_TOKEN đẩy lên KHÔNG kích hoạt workflow khác (GitHub cố ý chặn
+      # để tránh lặp vô hạn). Nên phải tự đẩy lên Pages ở đây, không thì sitemap mới nằm
+      # trong repo mà web vẫn phục vụ bản cũ.
+      - name: Cấu hình Pages
+        if: steps.commit.outputs.doi == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Đóng gói toàn bộ website
+        if: steps.commit.outputs.doi == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Đẩy lên GitHub Pages
+        id: deploy
+        if: steps.commit.outputs.doi == 'true'
+        uses: actions/deploy-pages@v5

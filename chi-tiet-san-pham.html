@@ -26,6 +26,9 @@
 <meta id="meta-og-title" property="og:title" content="Chi Tiết Sản Phẩm - Cửa Hàng Kim Long">
 <meta id="meta-og-description" property="og:description" content="Xem chi tiết sản phẩm đồ điện gia dụng chính hãng tại Cửa Hàng Kim Long. Giá tốt, bảo hành rõ ràng, giao lắp tận nơi.">
 <meta id="meta-og-image" property="og:image" content="https://huynhphucap.github.io/kimlongtn/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Logo Cửa Hàng Kim Long - đồ điện gia dụng chính hãng">
 <meta id="meta-og-url" property="og:url" content="https://huynhphucap.github.io/kimlongtn/chi-tiet-san-pham.html">
 
 <meta name="twitter:card" content="summary_large_image">
@@ -182,6 +185,7 @@
     // hàng thật. Khách không hề biết nên có thể hỏi mua món không tồn tại, hoặc đòi đúng
     // cái giá đang hiện trên màn hình. Thà không hiện gì còn hơn hiện sai.
     function renderDataUnavailable() {
+      chanDanhChiMuc();
       document.getElementById('not-found').classList.add('hidden');
       document.getElementById('related-section').classList.add('hidden');
       document.getElementById('detail-container').innerHTML = `
@@ -195,7 +199,19 @@
     }
 
     // Khác hẳn ở trên: đường dẫn sai hoặc sản phẩm đã bị xoá, cơ sở dữ liệu vẫn chạy tốt.
+    // Trang rỗng (sai đường dẫn, sản phẩm đã xoá) hoặc không gọi được cơ sở dữ liệu thì
+    // báo Google đừng đưa trang này vào kết quả tìm kiếm — tránh để một trang "không tìm
+    // thấy sản phẩm" lọt vào chỉ mục và làm loãng chất lượng cả website.
+    function chanDanhChiMuc() {
+      if (document.querySelector('meta[name="robots"]')) return;
+      const m = document.createElement('meta');
+      m.name = 'robots';
+      m.content = 'noindex, follow';
+      document.head.appendChild(m);
+    }
+
     function showNotFound() {
+      chanDanhChiMuc();
       document.getElementById('detail-container').innerHTML = '';
       document.getElementById('related-section').classList.add('hidden');
       document.getElementById('not-found').classList.remove('hidden');
