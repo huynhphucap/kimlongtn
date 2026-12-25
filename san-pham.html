@@ -167,6 +167,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/shared.js"></script>
   <script>
+    // Bọc truy vấn để nếu cơ sở dữ liệu không phản hồi thì coi như hỏng, thay vì để
+    // trang đứng mãi ở khung xám "đang tải". Có kiểm tra typeof phòng trường hợp trình
+    // duyệt còn giữ js/shared.js bản cũ chưa có hàm withTimeout.
+    const dbq = (typeof withTimeout === 'function') ? withTimeout : (p => p);
+
     // Dữ liệu SEO chỉ để Google hiểu nội dung — KHÔNG được phép làm hỏng việc hiển thị
     // sản phẩm. Nếu nó lỗi (ví dụ trình duyệt của khách còn giữ js/shared.js bản cũ trong
     // bộ nhớ đệm, chưa có các hàm mới) thì bỏ qua và chạy tiếp bình thường.
@@ -602,13 +607,13 @@
         if (searchActive) query = query.ilike('name', `%${searchQuery.trim()}%`);
 
         if (needsClientSide) {
-          const { data, error } = await query.range(0, MAX_CLIENT_ROWS - 1);
+          const { data, error } = await dbq(query.range(0, MAX_CLIENT_ROWS - 1));
           if (error) throw error;
           showList(applyPriceAndSort(data || []));
           return;
         }
 
-        const { data, error, count } = await query.range(from, to);
+        const { data, error, count } = await dbq(query.range(from, to));
         if (error) throw error;
         renderProducts(data || []);
         renderPagination(count ?? (data || []).length, page);
