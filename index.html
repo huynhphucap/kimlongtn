@@ -95,27 +95,52 @@
     </nav>
   </header>
 
-  <!-- ============ BANNER ============ -->
+  <!-- ============ BANNER (BĂNG CHUYỀN) ============ -->
+  <!-- Slide đầu là lời giới thiệu, luôn nằm sẵn trong HTML nên tắt JavaScript vẫn thấy
+       bình thường. Các slide sản phẩm nổi bật do JS chèn thêm phía sau. -->
   <section class="keypad-texture bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white">
-    <div class="max-w-6xl mx-auto px-5 py-16 sm:py-24 flex flex-col items-center text-center gap-6">
+    <div id="hero-slider" class="relative max-w-6xl mx-auto px-5"
+         role="region" aria-roledescription="băng chuyền" aria-label="Giới thiệu và sản phẩm nổi bật">
 
-      <span class="font-mono text-xs sm:text-sm tracking-widest text-brand-light border border-brand-light/40 rounded-full px-4 py-1">
-        CỬA HÀNG KIM LONG • ĐỒ ĐIỆN GIA DỤNG CHÍNH HÃNG
-      </span>
+      <div class="overflow-hidden">
+        <div id="hero-track" class="hero-track">
 
-      <h1 class="font-display font-800 text-3xl sm:text-5xl lg:text-6xl leading-tight max-w-3xl">
-        Cửa Hàng Kim Long<br class="hidden sm:block"> Đồ Điện Gia Dụng Cho Mọi Nhà
-      </h1>
+          <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="Giới thiệu cửa hàng">
+            <div class="py-16 sm:py-24 sm:px-14 flex flex-col items-center text-center gap-6">
+              <span class="font-mono text-xs sm:text-sm tracking-widest text-brand-light border border-brand-light/40 rounded-full px-4 py-1">
+                CỬA HÀNG KIM LONG • ĐỒ ĐIỆN GIA DỤNG CHÍNH HÃNG
+              </span>
 
-      <p class="font-body text-slate-300 text-sm sm:text-lg max-w-xl">
-        Nồi cơm điện, nồi chiên không dầu, quạt điện, bóng đèn, đui đèn, môtơ và nhiều thiết bị điện khác — hàng chính hãng, giá tốt, bảo hành rõ ràng.
-      </p>
+              <h1 class="font-display font-800 text-3xl sm:text-5xl lg:text-6xl leading-tight max-w-3xl">
+                Cửa Hàng Kim Long<br class="hidden sm:block"> Đồ Điện Gia Dụng Cho Mọi Nhà
+              </h1>
 
-      <a href="san-pham.html"
-         class="focus-ring mt-2 inline-flex items-center gap-2 bg-ember hover:bg-ember-dark text-white font-display font-700 text-base sm:text-lg px-8 py-3.5 rounded-xl shadow-[0_10px_25px_-8px_rgba(249,115,22,0.6)] transition-colors">
-        Mua Ngay
-        <span aria-hidden="true">→</span>
-      </a>
+              <p class="font-body text-slate-300 text-sm sm:text-lg max-w-xl">
+                Nồi cơm điện, nồi chiên không dầu, quạt điện, bóng đèn, đui đèn, môtơ và nhiều thiết bị điện khác — hàng chính hãng, giá tốt, bảo hành rõ ràng.
+              </p>
+
+              <a href="san-pham.html"
+                 class="focus-ring mt-2 inline-flex items-center gap-2 bg-ember hover:bg-ember-dark text-white font-display font-700 text-base sm:text-lg px-8 py-3.5 rounded-xl shadow-[0_10px_25px_-8px_rgba(249,115,22,0.6)] transition-colors">
+                Mua Ngay
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Nút lùi/tới và hàng chấm: JS chỉ hiện khi có nhiều hơn 1 slide -->
+      <button type="button" id="hero-prev" aria-label="Slide trước"
+              class="hero-nav focus-ring hidden absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white items-center justify-center transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button type="button" id="hero-next" aria-label="Slide kế tiếp"
+              class="hero-nav focus-ring hidden absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white items-center justify-center transition-colors">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
+      <div id="hero-dots" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 items-center gap-2"></div>
     </div>
   </section>
 
@@ -458,6 +483,142 @@
       }
     }
 
+    // ---------- Băng chuyền đầu trang ----------
+    // Slide 1 (lời giới thiệu) đã nằm sẵn trong HTML. Ở đây chỉ chèn thêm các slide
+    // sản phẩm nổi bật và bật phần điều khiển. Tải hỏng thì trang vẫn còn slide 1,
+    // không ảnh hưởng gì.
+    const heroSlider = document.getElementById('hero-slider');
+    const heroTrack  = document.getElementById('hero-track');
+    const heroPrev   = document.getElementById('hero-prev');
+    const heroNext   = document.getElementById('hero-next');
+    const heroDots   = document.getElementById('hero-dots');
+
+    const HERO_DELAY = 6000;
+    let heroIndex = 0;
+    let heroTimer = null;
+
+    const heroCount = () => heroTrack.children.length;
+
+    function heroGoTo(i) {
+      const n = heroCount();
+      if (n === 0) return;
+      heroIndex = (i + n) % n;
+      heroTrack.style.transform = `translateX(-${heroIndex * 100}%)`;
+      Array.from(heroDots.children).forEach((d, k) => d.classList.toggle('hero-dot-active', k === heroIndex));
+    }
+
+    function heroStop() { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } }
+    function heroStart() {
+      if (heroCount() < 2) return;
+      // Người đã tắt hiệu ứng chuyển động trong cài đặt máy thì không tự chạy,
+      // họ vẫn bấm nút lùi/tới được.
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      heroStop();
+      heroTimer = setInterval(() => heroGoTo(heroIndex + 1), HERO_DELAY);
+    }
+
+    function heroSlideHTML(p) {
+      const anh = (Array.isArray(p.images) && p.images[0]) || p.img || '';
+      const url = `chi-tiet-san-pham.html?id=${encodeURIComponent(p.id)}`;
+      const tags = (p.tags || []).slice(0, 3);
+      return `
+        <div class="hero-slide" role="group" aria-roledescription="slide" aria-label="Sản phẩm nổi bật: ${escapeHtml(p.name)}">
+          <div class="py-12 sm:py-16 sm:px-14 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 items-center">
+
+            <div class="flex flex-col items-center sm:items-start text-center sm:text-left gap-4 order-2 sm:order-1">
+              ${p.badge ? `<span class="font-mono text-xs tracking-widest text-ember border border-ember/50 rounded-full px-3 py-1">${escapeHtml(p.badge)}</span>` : ''}
+
+              <h2 class="font-display font-800 text-2xl sm:text-4xl leading-tight">${escapeHtml(p.name)}</h2>
+
+              ${tags.length ? `<p class="font-body text-slate-300 text-sm">${tags.map(escapeHtml).join(' · ')}</p>` : ''}
+
+              <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+                ${p.old_price ? `<span class="price-strike text-white/40 font-body text-base">${escapeHtml(p.old_price)}</span>` : ''}
+                <span class="font-display font-800 text-2xl sm:text-3xl text-ember">${escapeHtml(p.new_price || '')}</span>
+                ${p.discount ? `<span class="price-badge-3d text-white text-xs font-display font-700 px-2 py-1 rounded">${escapeHtml(p.discount)}</span>` : ''}
+              </div>
+
+              <a href="${url}"
+                 class="focus-ring mt-1 inline-flex items-center gap-2 bg-ember hover:bg-ember-dark text-white font-display font-700 text-sm sm:text-base px-7 py-3 rounded-xl shadow-[0_10px_25px_-8px_rgba(249,115,22,0.6)] transition-colors">
+                Xem Chi Tiết
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="relative order-1 sm:order-2 flex items-center justify-center">
+              <span class="hero-glow absolute inset-0 pointer-events-none" aria-hidden="true"></span>
+              <img src="${escapeHtml(anh)}" alt="${escapeHtml(p.name)}"
+                   width="400" height="400" loading="lazy" decoding="async"
+                   class="relative w-44 h-44 sm:w-72 sm:h-72 object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,.45)]">
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function heroBatDieuKhien() {
+      const n = heroCount();
+      if (n < 2) return;
+
+      // Nút lùi/tới chỉ hiện từ màn hình vừa trở lên: trên điện thoại chúng sẽ đè
+      // lên nội dung, mà ở đó khách vuốt ngang hoặc bấm chấm là đủ.
+      heroPrev.classList.add('sm:flex');
+      heroNext.classList.add('sm:flex');
+      heroDots.classList.remove('hidden');
+      heroDots.classList.add('flex');
+
+      heroDots.innerHTML = Array.from({ length: n }).map((_, k) =>
+        `<button type="button" class="hero-dot focus-ring" data-hero-dot="${k}" aria-label="Xem slide ${k + 1}"></button>`
+      ).join('');
+      heroDots.querySelectorAll('[data-hero-dot]').forEach(b => {
+        b.addEventListener('click', () => { heroGoTo(Number(b.dataset.heroDot)); heroStart(); });
+      });
+
+      heroGoTo(0);
+    }
+
+    heroPrev.addEventListener('click', () => { heroGoTo(heroIndex - 1); heroStart(); });
+    heroNext.addEventListener('click', () => { heroGoTo(heroIndex + 1); heroStart(); });
+
+    // Dừng chạy tự động khi khách đang xem kỹ hoặc đang dùng bàn phím trong vùng này
+    heroSlider.addEventListener('mouseenter', heroStop);
+    heroSlider.addEventListener('mouseleave', heroStart);
+    heroSlider.addEventListener('focusin', heroStop);
+    heroSlider.addEventListener('focusout', heroStart);
+    // Chuyển sang tab khác thì ngừng, khỏi chạy vô ích phía sau
+    document.addEventListener('visibilitychange', () => { document.hidden ? heroStop() : heroStart(); });
+
+    // Vuốt ngang trên điện thoại
+    let heroTouchX = null;
+    heroSlider.addEventListener('touchstart', (e) => { heroTouchX = e.touches[0].clientX; heroStop(); }, { passive: true });
+    heroSlider.addEventListener('touchend', (e) => {
+      if (heroTouchX === null) return;
+      const dx = e.changedTouches[0].clientX - heroTouchX;
+      if (Math.abs(dx) > 40) heroGoTo(heroIndex + (dx > 0 ? -1 : 1));
+      heroTouchX = null;
+      heroStart();
+    }, { passive: true });
+
+    async function loadHeroSlides() {
+      if (!isConfigured || !sb) return;
+      try {
+        const { data, error } = await dbq(sb.from('products').select('*').order('id', { ascending: false }).limit(12));
+        if (error || !data || data.length === 0) return;
+
+        // Ưu tiên sản phẩm đã được gắn nhãn trong trang quản trị (Mẫu mới, Bán chạy...).
+        // Chưa gắn nhãn nào thì tạm lấy vài sản phẩm thêm gần đây nhất.
+        const coNhan = data.filter(p => p.badge && String(p.badge).trim());
+        const chon = (coNhan.length ? coNhan : data).slice(0, 4);
+        if (chon.length === 0) return;
+
+        heroTrack.insertAdjacentHTML('beforeend', chon.map(heroSlideHTML).join(''));
+        heroBatDieuKhien();
+        heroStart();
+      } catch (err) {
+        console.warn('Không tải được sản phẩm cho băng chuyền đầu trang:', err);
+      }
+    }
+
+    loadHeroSlides();
     loadFeatured();
     registerServiceWorker();
   </script>

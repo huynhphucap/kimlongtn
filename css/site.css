@@ -188,6 +188,43 @@ input.form-input:focus, textarea.form-input:focus {
 .flicker { animation: flicker 4s ease-in-out infinite; }
 
 
+/* Băng chuyền giới thiệu đầu trang chủ.
+   Dịch cả dải sang trái bằng transform thay vì đổi vị trí từng slide — mượt hơn vì
+   trình duyệt chạy được trên card đồ hoạ, và không bắt tính lại bố cục mỗi khung hình. */
+.hero-track {
+  display: flex;
+  transition: transform .6s cubic-bezier(.4, 0, .2, 1);
+  will-change: transform;
+}
+.hero-slide {
+  flex: 0 0 100%;
+  min-width: 100%;
+  /* Chiều cao dải băng chuyền bằng slide cao nhất. Căn giữa theo chiều dọc để slide
+     ngắn hơn không bị dồn lên trên, chừa một khoảng trống to phía dưới. */
+  display: flex;
+  align-items: center;
+}
+.hero-slide > * { width: 100%; }
+
+/* Chấm chỉ vị trí; chấm đang xem kéo dài ra thành vạch cam cho dễ thấy */
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, .35);
+  transition: width .3s ease, background-color .3s ease;
+}
+.hero-dot.hero-dot-active {
+  width: 26px;
+  background: #F97316;
+}
+
+/* Quầng sáng tròn phía sau ảnh sản phẩm */
+.hero-glow {
+  background: radial-gradient(circle at center, rgba(91,141,255,.40) 0%, rgba(91,141,255,.12) 45%, rgba(91,141,255,0) 70%);
+}
+
+
 /* ============ 3. HIỆU ỨNG & TRẠNG THÁI TẢI ============ */
 
 /* Mờ dần hiện ra khi cuộn tới */
